@@ -1,0 +1,578 @@
+<!doctype html><html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'">
+<style>
+:root{color-scheme:dark}
+:root.light{color-scheme:light}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.6 'Microsoft YaHei UI',sans-serif;display:flex;height:100vh;user-select:none}
+button,select{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:10px;background:var(--well);padding:8px 14px;transition:.2s}button:hover,select:hover{filter:brightness(1.17);box-shadow:inset 0 0 0 1px var(--muted)}button:active{transform:scale(.98)}button:focus-visible,input:focus-visible{outline:2px solid var(--accent)}
+aside{overflow:auto;width:196px;background:var(--rail);display:flex;flex-direction:column;gap:6px;padding:28px 16px 18px;border-right:1px solid var(--line);flex-shrink:0}
+.brand{display:flex;align-items:center;gap:12px;margin:2px 10px 33px;font-size:20px;letter-spacing:3px;font-weight:600}
+.logo{display:block;flex:none}
+
+nav button,aside>button{display:flex;align-items:center;width:100%;gap:12px;text-align:left;padding:12px 14px;background:none;color:var(--muted);margin:3px 0}
+nav .active{background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent);font-weight:600}
+svg{width:19px;height:19px;stroke:currentColor;stroke-width:1.65;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.spacer{flex:1}button:disabled{opacity:.45;cursor:default} @media(max-height:700px){aside{padding-block:12px}.brand{margin-bottom:12px}nav button,aside>button{padding-block:7px}}main{flex:1;overflow:auto;padding:28px clamp(20px,4vw,50px) 40px;scrollbar-width:thin;scrollbar-color:var(--well) transparent}article{max-width:920px;margin:auto}
+header,.row,.line{display:flex;align-items:center;justify-content:space-between;gap:12px}h1{font-size:25px;margin:0;font-weight:600;letter-spacing:1px}h2{font-size:14px;font-weight:600;margin:23px 0 10px}
+small,.muted{color:var(--muted);font-size:12px}small{display:block;margin-top:3px}#status{color:var(--accent);font-size:12px}
+.card{border:1px solid var(--line);background:var(--card);padding:0 18px;border-radius:16px;margin-top:10px}.row{padding:13px 0;min-height:53px}.row+.row{border-top:1px solid var(--line)}
+.choice{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0 16px}
+.preset{background:var(--card);text-align:left;padding:6px 6px 11px;border:1px solid var(--line);border-radius:16px;overflow:hidden;min-width:0}
+.preset strong,.preset small{padding-left:7px}.preset strong{font-size:14px}.preset small{letter-spacing:1.4px;font-size:10px}.preset.active{border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 1px var(--accent)}
+.swatch{margin-bottom:9px}
+
+
+
+
+.primary{color:var(--ink);background:var(--accent);font-weight:600}.ghost{background:none;color:var(--muted);padding:7px 10px;font-size:13px}
+input[type=range]{accent-color:var(--accent);width:100%;cursor:pointer;height:5px}.range{display:grid;grid-template-columns:minmax(92px,1fr) 2fr 64px;gap:18px}output{text-align:right;font-variant-numeric:tabular-nums;color:var(--accent)}
+input[type=checkbox]{appearance:none;background:var(--well);border:1px solid var(--line);width:39px;height:23px;position:relative;border-radius:24px;cursor:pointer;margin:0}
+input[type=checkbox]:before{content:'';position:absolute;background:#fff;inset:3px auto 3px 3px;width:15px;border-radius:100%;transition:transform .18s;box-shadow:0 1px 4px #0003}
+input:checked{background:var(--accent)}input:checked:before{transform:translateX(16px);background:var(--ink)}
+section[hidden]{display:none}section{animation:enter .22s ease-out}@keyframes enter{from{opacity:.55;transform:translateY(4px)}}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}p{color:var(--muted);font-size:13px}
+@media(max-width:790px){aside{width:156px;padding:20px 10px}.choice{gap:6px}.preset small{letter-spacing:.5px}.range{gap:8px}main{padding:22px 16px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#pillSample{display:flex;align-items:center;justify-content:center;border-radius:50px;height:30px;padding:0 6px;color:white;background:linear-gradient(150deg,#404a52,#172126);box-shadow:inset 0 1px 1px #ffffff38,0 3px 8px #0002;font-weight:600;font-variant-numeric:tabular-nums}
+#pillSample span{flex:1;text-align:center;white-space:nowrap;font:inherit;font-family:"Microsoft YaHei UI","Microsoft YaHei",sans-serif;line-height:30px;font-variant-numeric:tabular-nums}
+#pillSample i{background:#94f1cf;border-radius:50%;width:3px;height:3px;margin:0 3.5px}
+.isTabs{display:flex;margin:15px 0 18px;gap:3px;border-radius:13px;padding:4px;background:var(--well)}
+.isTabs button{flex:1;background:transparent;color:var(--muted);padding:7px 0;font-weight:500}
+.isTabs .chosen{background:var(--card);color:var(--accent);box-shadow:0 1px 5px #10232416;font-weight:600}
+.isStatus{white-space:pre-line;line-height:2;border:1px solid color-mix(in srgb,var(--accent) 25%,transparent);background:color-mix(in srgb,var(--accent) 7%,transparent);border-radius:14px;padding:16px 18px;color:var(--accent);font-weight:600}
+.isModal,input:is([type=text],[type=time],[type=date],[type=search],[type=number]),textarea{border:1px solid var(--line);border-radius:10px;background:var(--well);color:var(--fg);padding:7px 10px;font:inherit;outline-color:var(--accent)}
+.isModal{background:var(--card);padding:18px 24px 22px;border-radius:18px;width:min(430px,95vw);box-shadow:0 20px 60px #0004}
+.isModal::backdrop{background:#00151c70;backdrop-filter:blur(3px)}
+.isModal h2{font-size:17px;margin:0 0 14px}.isModal label:not([hidden]){display:flex;justify-content:space-between;align-items:center;padding:6px 0}.isModal .actions{justify-content:flex-end}.isModal textarea{width:100%;height:170px;user-select:text}
+input[type=number]{max-width:116px}input[type=text]{max-width:45%;width:235px}.isList{max-height:315px;overflow:auto}.isList span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+.row .actions{margin:0;gap:4px;flex:none}.row .actions button{font-size:12px;padding:5px 8px}
+#isSheet2 .row>div:first-child{overflow-wrap:anywhere}
+#islandPage select{max-width:52%}#islandPage [hidden]{display:none!important}
+#status{max-width:64%;text-align:right}
+:root{--bg:#0e1829;--rail:#122239;--card:#17273d;--line:#a1caff24;--muted:#abc0db;--fg:#ecf5ff;--accent:#79c4ff;--ink:#092039;--well:#233b57;--edge:#a5d5ff24;--lift:0 5px 18px #02091930;--glow:#318def15}
+:root.light{--bg:#f3f8ff;--rail:#e1efff;--card:#ffffffed;--line:#507bae24;--muted:#486584;--fg:#122943;--accent:#086bd8;--ink:white;--well:#e6effa;--edge:#fff;--lift:0 4px 14px #2759950d,0 1px 3px #2759950c;--glow:#91c9ff20}
+body{background:radial-gradient(ellipse at 100% 0,var(--glow),transparent 55%),var(--bg);font-family:"Segoe UI Variable","Microsoft YaHei UI",sans-serif}
+aside{background:radial-gradient(ellipse 150% 24% at 4% 82%,transparent 44%,var(--edge) 45%,var(--glow) 48%,transparent 70%),linear-gradient(155deg,var(--glow),transparent 65%,var(--glow)),var(--rail);box-shadow:inset -1px 0 var(--edge);scrollbar-width:thin;flex-shrink:0}
+.brand{font-size:22px;gap:10px}
+.logo{width:42px;height:42px;background:center/contain no-repeat url('asset:snow');box-shadow:none;filter:drop-shadow(0 2px 3px #176baf36)}
+
+nav button,aside>button{color:var(--fg);border:1px solid transparent;border-radius:13px}
+nav button svg,aside>button{color:var(--muted)}
+nav .active,nav .active:hover{background:linear-gradient(155deg,var(--edge),transparent 42%),color-mix(in srgb,var(--accent) 13%,var(--rail));border-color:var(--edge);box-shadow:0 4px 12px #296ab21a,inset 0 0 10px var(--edge)}
+nav .active svg,.ghost:hover,#all,#reset{color:var(--accent)}
+#theme:before,#quit:before{font:18px "Segoe MDL2 Assets";content:"\E708"}
+#quit:before{content:"\E7E8"}
+button:hover,select:hover{filter:none;box-shadow:inset 0 0 0 1px var(--accent)}
+.card,.preset,select,.isTabs{box-shadow:var(--lift);border:1px solid var(--line)}
+select{background:var(--card);padding:7px 12px}
+option,.isModal{background:var(--bg)}
+.card{border-radius:17px}
+#status{color:var(--muted)}
+.choice{gap:10px}
+.preset{position:relative;padding:3px 3px 10px;transition:box-shadow .16s,border-color .16s}
+.preset.active{border-color:var(--accent);box-shadow:0 0 0 1px var(--accent),0 5px 14px #2273cd1c}
+.preset.active:after{content:"✓";position:absolute;top:10px;right:10px;background:#117ce9;color:white;border:1px solid #ffffffd9;border-radius:50%;width:18px;height:18px;text-align:center;line-height:18px;font-size:12px}
+.preset .swatch{height:clamp(78px,15vh,142px);border-radius:13px;background-size:cover;background-position:center;background-repeat:no-repeat}
+.a .swatch{background-image:url('asset:0');background-size:100% 129%;background-position:center bottom}
+.b .swatch{background-size:105% 130%;background-image:url('asset:1')}
+.c .swatch{background-size:105% 130%;background-image:url('asset:2')}
+.d .swatch{background-image:url('asset:3')}
+.range output{font-size:13px;text-align:center;color:var(--fg);padding:2px 3px;border-radius:7px;background:var(--glow);border:1px solid var(--line);white-space:nowrap}
+.range input[type=range]{appearance:none;border-radius:6px;background:linear-gradient(90deg,#188bfa var(--fill),var(--well) var(--fill));margin:0}
+.range input::-webkit-slider-thumb{appearance:none;width:16px;height:16px;border:1px solid #489bf2;background:linear-gradient(165deg,white,#deefff);border-radius:100%;box-shadow:0 2px 5px #1467ae47}
+input[type=checkbox]:checked{background:#157aea}
+input[type=checkbox]:checked:before{background:white}
+input#dayTitle{border:1px solid var(--line);background:var(--well);color:var(--fg);border-radius:9px;padding:8px;max-width:55%}
+@media(max-width:790px){.brand{font-size:18px;margin-inline:4px}.logo{width:34px;height:34px}nav button,aside>button{padding-inline:8px}.preset small{font-size:9px;padding-left:3px}}
+
+</style></head>
+<body><aside><div class="brand"><span class="logo"></span>霁雪</div><nav></nav><div class="spacer"></div>
+<button id="theme">切换浅色</button><button id="quit">退出霁雪</button></aside>
+<main><article><header><h1>玻璃材质</h1><span id="status" role="status">连接桌面…</span></header>
+<section id="glass"><div class="line" style="margin-top:22px"><select id="component" aria-label="当前组件"></select>
+<button class="ghost" id="all">应用到全部组件 ↗</button></div><div class="choice"></div>
+<div class="line"><strong>材质微调</strong><button class="ghost" id="reset">恢复预设</button></div>
+<div class="card" id="controls"></div><p>卡片为示意图。选择后可直接在桌面查看效果，滑块松开时自动保存。</p></section>
+<section id="dock" hidden></section><section id="islandPage" hidden></section><section id="timePage" hidden></section><section id="widgets" hidden></section><section id="motion" hidden></section>
+<section id="settings" hidden><h2>启动</h2><div class="card"><label class="row"><div>开机自启<small>登录 Windows 后自动启动桌面组件，设置窗口保留在托盘。</small></div><input id="startup" type="checkbox"></label></div><h2>外观方案</h2><div class="card"><div class="row"><div>导入与导出<small>保存五个组件的玻璃参数，不含个人文件和应用列表。</small></div><button id="export">导出</button><button id="import">导入</button></div></div>
+<input type="file" id="file" hidden accept=".json">
+<h2>存储管理</h2><div class="card"><div class="row"><div>缓存占用 · <span id="cacheSize">计算中</span><small id="cacheResult" role="status">含浏览器索引和过期拖图文件，部分空间由系统保留</small></div><button class="primary" id="cleanCache">一键清理</button></div></div>
+<h2>使用说明</h2><div class="card"><p>关闭窗口后霁雪会留在托盘。单击托盘图标可再次打开设置，右键可退出。右键桌面组件可调整设置。</p>
+<p>背景由 Windows 管理。开启玻璃时，程序会在本机读取组件下方的窗口画面用于折射。无法采集桌面时尝试读取静态背景，再降级为半透明材质。</p></div>
+<h2>关于</h2><div class="card"><p>霁雪 · Yuki 1.5.1<br>桌面个性化设置</p></div></section>
+</article></main>
+<script>window.onerror=(message,url,line)=>window.chrome.webview.postMessage({action:'error',message,line});</script><script>
+const $=id=>document.getElementById(id),bridge=window.chrome.webview,post=(action,p={})=>bridge.postMessage({action,...p});
+const pages=[['glass','玻璃材质','M20 9a8 8 0 1 1-16 0Q12-3 20 9ZM8 12q0 3 4 3'],['dock','程序坞','M3 7h18v11H3zM7 11v3m5-3v3m5-3v3'],['islandPage','灵动岛','M8 6h8a6 6 0 0 1 0 12H8A6 6 0 0 1 8 6ZM8 12h.5m7 0h1'],['timePage','时钟与日历','M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM12 7v5l3 2'],['widgets','桌面管理','M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z'],['motion','动画效果','M3 7h8M2 12h5m-4 5h8M14 5l7 7-7 7'],['settings','通用设置','M3 7h7m4 0h7M3 17h12m4 0h2M10 5h4v4h-4zM15 15h4v4h-4z']];
+let data={},mode={},current='dock',smoke=false,step=0;
+function formatBytes(n){
+ return n<1024?n+' B':n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(2)+' MB'
+}
+$('cleanCache').onclick=()=>{
+ $('cleanCache').disabled=true;
+ $('cacheResult').textContent='正在清理…';
+ post('cache',{on:true});
+};
+function navigate(n){if(pages[n][0]==='settings')post('cache');pages.forEach(([id],i)=>{$(id).hidden=i!==n;$(id+'nav').classList.toggle('active',i===n)});document.querySelector('h1').textContent=pages[n][1];document.querySelector('main').scrollTop=0;if(n===2&&$('iFontslider'))pillSample();if(n!==2&&$('isSheet3'))closeLibrary()}
+pages.forEach(([id,title,path],i)=>{let e=document.createElement('button');e.id=id+'nav';e.innerHTML='<svg viewBox="0 0 24 24"><path d="'+path+'"/></svg>'+title;e.onclick=()=>navigate(i);document.querySelector('nav').append(e)});navigate(0);
+const components={dock:'Dock 程序坞',dynamicIsland:'灵动岛',clock:'时钟',calendar:'日历',organizer:'桌面整理'};
+for(let [key,title] of Object.entries(components))$('component').add(new Option(title,key));
+const base={refThickness:14,refFactor:1.28,refDistance:.035,refDispersion:2,blurRadius:6,tintAlpha:.055,tintRed:223,tintGreen:248,tintBlue:251,glareFactor:52,fresnelFactor:28,darkEdgeFactor:8,shadowFactor:12,glareAngle:18,cornerRadius:26,frostBlur:60,frostTint:70,frostBrightness:50};
+const presets=[base,{...base,refThickness:19,refFactor:1.5,refDistance:.058,refDispersion:4,blurRadius:3,glareFactor:78,fresnelFactor:36,tintAlpha:.03},
+{...base,frostBlur:72,frostTint:38,frostBrightness:58},{...base,refThickness:12,tintRed:12,tintGreen:19,tintBlue:30,tintAlpha:.65,glareFactor:38,blurRadius:10,darkEdgeFactor:19,fresnelFactor:18}];
+const names=['水晶','液态','柔雾','黑曜'], labels=['CRYSTAL','LIQUID','FROST','OBSIDIAN'];
+const scopes=Object.keys(components),pick=(c,n)=>({component:c,values:presets[n],select:true,mode:n,frost:n===2});
+const update=(items,final=true)=>post('glass',{items,final});
+function preset(n){mode[current]=n;update([pick(current,n)]);paint()}
+names.forEach((title,i)=>{let b=document.createElement('button');b.className='preset '+'abcd'[i];b.innerHTML='<div class="swatch"></div><strong>'+title+'</strong><small>'+labels[i]+'</small>';b.onclick=()=>preset(i);document.querySelector('.choice').append(b)});
+const controls=[['blurRadius','背景模糊',1,32,1,' px'],['refThickness','折射厚度',1,45,1,' px'],['refFactor','折射系数',1,2,.01],['refDistance','折射距离',0,.12,.001],['refDispersion','边缘色散',0,12,.1],['tintAlpha','着色浓度',0,1,.01],['glareFactor','高光强度',0,120,1],['fresnelFactor','边缘反光',0,100,1],['darkEdgeFactor','暗边强度',0,100,1],['shadowFactor','投影强度',0,100,1]];
+const frosted=[['frostBlur','磨砂程度',0,100,1],['frostTint','背景取色',0,100,1],['frostBrightness','明亮程度',0,100,1]];
+function slider([k,t,a,b,s,u=''],v,fn){const r=document.createElement('label');r.className='row range';r.innerHTML='<span>'+t+'</span><input type="range" min="'+a+'" max="'+b+'" step="'+s+'"><output></output>';let e=r.children[1];e.value=v;const output=()=>{r.lastChild.textContent=e.value+u;e.style.setProperty('--fill',100*(e.value-a)/(b-a)+'%')};output();e.oninput=()=>{output();fn(+e.value,false)};e.onchange=()=>fn(+e.value,true);return r}
+function paint(){
+ if(!data.glass)return;
+ const i=mode[current]??0;document.querySelectorAll('.preset').forEach((b,n)=>b.classList.toggle('active',n===i));
+ const list=[...(i===2?frosted:controls)];if(current!=='dynamicIsland')list.push(['cornerRadius','圆角',0,48,1,' px']);
+ $('controls').replaceChildren(...list.map(spec=>slider(spec,data.glass.components[current][spec[0]],(v,end)=>update([{component:current,values:{[spec[0]]:v}}],end))));
+}
+$('component').onchange=e=>{current=e.target.value;paint()};$('reset').onclick=()=>preset(mode[current]??0);
+$('all').onclick=()=>{let n=mode[current]??0;update(scopes.map(c=>{mode[c]=n;return {...pick(c,n),values:data.glass.components[current],mode:n}}))};
+function panel(id,title,options){
+ let h=document.createElement('h2');h.textContent=title;let card=document.createElement('div');card.className='card';$(id).append(h,card);
+ for(let [k,t,hint,list] of options){
+ let r=document.createElement('label');r.className='row';r.innerHTML='<div>'+t+(hint?'<small>'+hint+'</small>':'')+'</div>';
+ let e=document.createElement(list?'select':'input');e.id='set-'+k;
+ if(list){list.forEach((s,i)=>e.add(new Option(s,i)));e.onchange=()=>post(k,{value:+e.value})}
+ else{e.type='checkbox';e.onchange=()=>post(k,{on:e.checked})}
+ r.append(e);card.append(r)}
+ return card
+}
+panel('dock','程序坞',[['dock','显示程序坞'],['launchpad','启动台','从程序坞浏览桌面应用'],['start','开始菜单'],['tray','控制中心'],['reflection','图标倒影'],['edge','屏幕边缘','',['底部','顶部','左侧','右侧']]]);
+const geometry=panel('dock','布局',[]);
+function actions(id,list){
+ const row=document.createElement('div');row.className='actions';
+ for(const [key,title] of list){
+ const b=document.createElement('button');b.textContent=title;b.id='btn-'+key;
+ b.onclick=()=>{if(key.startsWith('glass-')){current=key.substring(6);$('component').value=current;paint();navigate(0)}else post(key)};
+ row.append(b)}
+ $(id).append(row)
+}
+const pillChoices=[
+ [0,'不显示',''],[5,'时间','09:41'],[3,'日期','12/12'],[4,'星期','周六'],[2,'星期和日','周六 12'],[1,'农历','冬月初四'],
+ [13,'电量','86%'],[12,'供电状态','接通电源'],[14,'CPU 占用','CPU 16%'],[15,'内存占用','内存 52%'],
+ [6,'今日进度','日 40%'],[7,'本周进度','周 77%'],[8,'本月进度','月 37%'],[10,'今年进度','年 95%']
+];
+const readouts=panel('islandPage','收起时显示',[
+ ['iLeft','左侧内容','',[]],['iRight','右侧内容','',[]],
+ ['iMedia','播放时优先显示媒体','暂停后恢复所选内容']
+]);
+readouts.insertAdjacentHTML('afterbegin','<div class="row"><div>排版示例<small>单项自动居中，长文字自动缩小</small></div><div id="pillSample"></div></div>');
+for(const id of ['set-iLeft','set-iRight']){
+ const e=$(id);
+ for(const [value,name] of pillChoices)e.add(new Option(name,value));
+ e.addEventListener('change',pillSample);
+}
+function pillSample(){
+ const sample=$('pillSample');
+ const width=+document.querySelector('#iWidthslider input').value;
+ const font=+document.querySelector('#iFontslider input').value;
+ const labels=['set-iLeft','set-iRight'].map(id=>pillChoices.find(row=>row[0]===+$(id).value)?.[2]).filter(Boolean);
+ sample.style.width=width+'px';sample.replaceChildren();
+ const lane=labels.length===2?width/2-11:width-12;
+ labels.forEach((label,i)=>{
+   if(i)sample.append(document.createElement('i'));
+   const el=document.createElement('span');el.textContent=label;el.style.flex='none';sample.append(el);
+ });
+ sample.style.fontSize=font+'px';
+ const parts=Array.from(sample.querySelectorAll('span'));
+ const longest=Math.max(0,...parts.map(el=>el.getBoundingClientRect().width));
+ if(longest>lane)sample.style.fontSize=Math.max(8,Math.floor(font*(lane-.5)/longest*2)/2)+'px';
+ parts.forEach(el=>el.style.flex='');
+}
+panel('islandPage','显示与外观',[['island','启用灵动岛'],['iScreen','显示器','',['全部显示器']],['iShape','外形','',['标准','胶囊']],['iSize','大小','',['小','标准','大']],['iMaterial','材质','',['无材质','液态玻璃','磨砂玻璃']]]);
+actions('islandPage',[['glass-dynamicIsland','调节玻璃'],['iExpand','展开'],['iCollapse','收起'],['iReset','重置外观']]);
+const behavior=panel('islandPage','交互',[['iTop','置于其他窗口上方'],['iFullscreen','全屏时隐藏'],['iAuto','自动隐藏','只想临时让出位置？右键灵动岛选「暂时隐藏」，灵动岛会完全隐藏，有提醒时短暂弹出。右键托盘可恢复常显。'],['iPopup','允许自动弹出'],['iHover','悬停展开','鼠标停留时展开灵动岛，点击顶部图标切换页面。']]);
+panel('islandPage','动画',[['iSpeed','动画速度','',['慢','标准','快']],['iBounce','回弹力度','',['轻微','标准','明显']]]);
+const layout=panel('islandPage','展开卡片',[]);
+const choices=[[0,'系统媒体'],[5,'时钟'],[1,'日历'],[3,'系统性能'],[6,'倒数日']];
+const dayPanel=panel('islandPage','倒数日',[]);
+dayPanel.innerHTML='<label class="row">事件名称<input id="dayTitle" maxlength="32" placeholder="例如，考试"></label><label class="row">目标日期<input type="date" id="dayDate" min="1970-01-02" max="9999-12-31" required></label><label class="row">当天提醒<input type="checkbox" id="dayAlert"></label><div class="row"><small id="dayStatus"></small><button id="daySave">保存并显示</button></div>';
+let dayCards=[],dayDirty=false;
+dayPanel.oninput=()=>{dayDirty=true;$('dayStatus').textContent='待保存'};
+$('daySave').onclick=()=>{
+ if(!$('dayDate').reportValidity())return;
+ const cards=dayCards.slice();
+ if(!cards.includes(6)){
+   if(cards.length>=5){$('dayStatus').textContent='请先移除一张展开卡片';return}
+   cards.push(6);
+ }
+ dayDirty=false;
+ post('iDay',{date:$('dayDate').valueAsNumber/86400000,title:$('dayTitle').value.trim(),alert:$('dayAlert').checked,cards});
+};
+const namesByCard=Object.fromEntries([...choices,[4,'待办']]);
+function cards(list){
+ const make=(title,events)=>{const line=document.createElement('div');line.className='row';const text=document.createElement('span');text.textContent=title;line.append(text);const block=document.createElement('div');for(const [txt,fn] of events){if(!fn)continue;const b=document.createElement('button');b.className='ghost';b.textContent=txt;b.onclick=fn;block.append(b)}line.append(block);layout.append(line)};
+ layout.replaceChildren();
+ const apply=cards=>post('iCards',{cards});
+ list.forEach((code,i)=>{const move=delta=>{let c=list.slice();c.splice(i,1);c.splice(i+delta,0,code);apply(c)};make((i+1)+'　'+namesByCard[code],[['上移',i?()=>move(-1):null],['下移',i<list.length-1?()=>move(1):null],['移除',list.length>1?()=>apply(list.filter(k=>k!==code)):null]])});
+ if(list.length<5)for(const [k,title] of choices)if(!list.includes(k))make(title,[['＋ 添加',()=>apply([...list,k])]])
+}
+panel('islandPage','卡片样式',[['iClock','时钟','',['简约','进度','数字','日期','翻页','像素']],['iCal','日历','',['标准','黄历']]]);
+// Island settings. Clipboard data is loaded only when the history viewer is explicitly opened.
+const plusSend=(op,key='',value)=>post('plus',{op,key,value});
+const islandRoot=$('islandPage'),tabs=document.createElement('div'),sheets=[];
+tabs.className='isTabs';const original=[...islandRoot.children];islandRoot.append(tabs);
+let activeSheet=0,uiPlus={},libraryItems=[],countdown=0;
+function sheetAt(n){
+ activeSheet=n;
+ sheets.forEach((el,i)=>{el.hidden=i!==n;tabs.children[i].classList.toggle('chosen',i===n)});
+ if(n!==3)closeLibrary();
+ if(!n&&$('iWidthslider'))pillSample();
+ document.querySelector('main').scrollTop=0;
+}
+for(const [i,name] of ['外观','通知','提醒','工具','高级'].entries()){
+ const b=document.createElement('button');b.textContent=name;b.onclick=()=>{sheetAt(i);if(i)plusSend("state")};tabs.append(b);
+ const sheet=document.createElement('div');sheet.id='isSheet'+i;sheets.push(sheet);islandRoot.append(sheet);
+}
+sheets[0].append(...original);
+const plusFields=[];
+function makeGroup(index,title,rows,before=null){
+ const h=document.createElement('h2');h.textContent=title;
+ const card=document.createElement('div');card.className='card';
+ if(before)before.before(h,card);else sheets[index].append(h,card);
+ for(const [name,title,type,hint='',options] of rows){
+   const [op,key]=name.includes('.')?name.split('.'):['set',name];
+   let e,r;
+   if(Array.isArray(type)){
+     r=slider([key,title,...type],type[0],(v,end)=>{if(end)plusSend(op,key,v)});e=r.querySelector('input');
+   }else{
+     r=document.createElement('label');r.className='row';const caption=document.createElement('div');caption.textContent=title;
+     if(hint){const help=document.createElement('small');help.textContent=hint;caption.append(help)}
+     e=document.createElement(type==='select'?'select':'input');
+     if(type==='select')options.forEach((label,i)=>e.add(new Option(label,i)));
+     else e.type=type;
+     if(type==='text'){e.maxLength=key==='exclusions'||key.endsWith('Times')?150:48;e.placeholder=key==='exclusions'?'WeChat.exe, Weixin.exe':'输入提醒内容'}
+     if(type==='number'){e.min=options[0];e.max=options[1];e.step=1}
+     e.onchange=()=>{
+       if(!e.checkValidity()||(type==='number'&&!e.value)){e.reportValidity();return}
+       const val=type==='checkbox'?e.checked:type==='time'?(op==='notices'?e.value:minutes(e.value)):type==='text'?e.value.trim():+e.value;
+       if(key.endsWith('Times')){
+         const times=[...new Set(val.split(/[,，、\s]+/).filter(Boolean).map(t=>t.replace('：',':').padStart(5,'0')))].sort();
+         if(!times.length||times.length>24||times.some(t=>!/^([01]\d|2[0-3]):[0-5]\d$/.test(t))){
+           $('status').textContent='请输入最多 24 个时间，例如 09:30,14:00';e.value=uiPlus[key];return;
+         }
+         e.value=times.join(',');plusSend(op,key,e.value);return;
+       }
+       plusSend(op,key,val)
+     };
+     r.append(caption,e);
+   }
+   e.id='is-'+key;card.append(r);plusFields.push({op,key,e,r,type})
+ }
+ return card
+}
+function smallButtons(parent,items){
+ const d=document.createElement('div');d.className='actions';
+ for(const [label,fn,primary] of items){const b=document.createElement('button');b.textContent=label;b.onclick=fn;if(primary)b.className='primary';d.append(b)}
+ parent.append(d);return d;
+}
+const minutes=v=>+v.slice(0,2)*60 + +v.slice(3,5);
+const timeString=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
+const days=['每天','周一至周五','周末','周一至周六'];
+const checkbox='checkbox',select='select',num='number',time='time';
+makeGroup(0,'液态玻璃 · 智能可读性',[
+ ['smart','自动增强对比度',checkbox,'按周围亮度调整底色，展开时保护图片和文字'],
+ ['ink','收起时文字',select,'仅对液态玻璃的日常信息生效',['跟随背景','始终浅色','始终深色']],
+ ['panelShade','展开底色浓度',[25,90,1,'%']],['shade','收起最低浓度',[0,80,1,'%']],['shadow','文字阴影',[0,100,1,'%']],
+ ['threshold','反色阈值',[90,210,5,'']],['transition','切换过渡',[0,600,25,' ms']]
+],readouts.nextElementSibling);
+const statusCard=document.createElement('div');statusCard.className='isStatus';sheets[1].append(statusCard);
+makeGroup(1,'应用消息',[
+ ['notices.messagesWeChat','微信',checkbox,'根据任务栏提醒显示，点击打开微信'],
+ ['notices.messagesQQ','QQ',checkbox,'优先系统通知，不可用时监听任务栏提醒'],
+ ['notices.messagePreview','QQ 消息预览',checkbox,'仅系统通知可用时显示，历史不保存正文'],
+ ['clearHistoryOnStart','启动时清空提醒历史',checkbox,'下次启动霁雪时生效，切换高性能模式时保留记录'],
+ ['dot','未查看提示点',checkbox,'打开消息或通知历史后消失']
+]);
+smallButtons(sheets[1],[['模拟微信',()=>plusSend('preview','wechat')],['模拟 QQ',()=>plusSend('preview','qq')],['申请系统通知权限',()=>plusSend('auth')]]);
+const noticeNote=document.createElement('p');noticeNote.textContent='模拟只演示外观。任务栏没有闪动提示时，可能无法检测到新消息。便携版缺少系统通知身份时可继续使用任务栏提醒。';sheets[1].append(noticeNote);
+makeGroup(1,'弹出与免打扰',[
+ ['duration','普通通知 · 微信、QQ、复制提示',[1,15,1,' 秒']],
+ ['careDuration','交互提醒 · 喝水、久坐、自定义',[5,120,1,' 秒']],
+ ['pauseOnHover','悬停暂停倒计时',checkbox,'鼠标离开通知后继续剩余时间'],
+ ['holdCare','交互提醒保持至处理',checkbox,'等待选择完成、稍后或忽略，期间微信和 QQ 消息排队'],
+ ['sound','提醒音效',checkbox],['tone','提示音类型',select,'',['轻铃','落雨','木琴']],['volume','提示音量',[0,100,5,'%']],
+ ['quiet','定时免打扰',checkbox,'全屏游戏、演示或锁屏时自动避让'],
+ ['quietStart','开始时间',time],['quietEnd','结束时间',time]
+]);
+smallButtons(sheets[1],[['试听提示音',()=>plusSend('soundTest')],['清空通知历史',()=>askConfirm('清空灵动岛的通知历史？',()=>plusSend('historyClear'))]]);
+const careSummary=document.createElement('div');careSummary.className='isStatus';sheets[2].append(careSummary);
+makeGroup(2,'喝水提醒',[
+ ['notices.waterEnabled','定时喝水',checkbox,'点击「已喝水」才会增加次数'],
+ ['waterFixed','指定时间提醒',checkbox,'关闭时按间隔累计，电脑空闲也会计时'],
+ ['waterTimes','每天提醒时间','text','用逗号分隔，如 10:00,14:30,16:00，按下方重复日期执行'],
+ ['notices.waterIntervalMinutes','间隔（分钟）',num,'15 ～ 240 分钟',[15,240]],
+ ['notices.waterGoal','每日目标（次）',num,'',[1,20]],['waterText','提醒内容','text']
+]);
+smallButtons(sheets[2],[['记录一次喝水',()=>plusSend('water'),true],['预览喝水提醒',()=>plusSend('preview','water')]]);
+makeGroup(2,'久坐提醒',[
+ ['notices.standEnabled','提醒起身',checkbox,'间隔模式只累计使用电脑的时间'],
+ ['standFixed','指定时间提醒',checkbox,'按钟点提醒，电脑空闲也会触发'],
+ ['standTimes','每天提醒时间','text','用逗号分隔，如 11:00,15:00,17:00，按下方重复日期执行'],
+ ['notices.standIntervalMinutes','间隔（分钟）',num,'15 ～ 240 分钟',[15,240]],
+ ['idle','空闲后暂停',[1,60,1,' 分']],['rest','休息倒计时',[1,30,1,' 分']],['standText','提醒内容','text']
+]);
+smallButtons(sheets[2],[['预览久坐提醒',()=>plusSend('preview','stand')]]);
+makeGroup(2,'喝水和久坐的生效时间',[
+ ['days','重复',select,'适用于喝水和久坐的两种模式',days],
+ ['allDay','全天累计',checkbox,'只影响间隔模式。指定时间提醒按填写的钟点执行。'],['start','开始时间',time,'起止相同代表全天'],['end','结束时间',time],
+ ['snooze','稍后提醒',[1,60,1,' 分']]
+]);
+makeGroup(2,'其他固定提醒',[
+ ['notices.sleepEnabled','睡前提醒',checkbox],['notices.sleepTime','就寝时间','time'],
+ ['notices.sleepLeadMinutes','提前',[0,120,5,' 分']],['notices.offWorkEnabled','下班提醒',checkbox],['notices.offWorkTime','下班时间','time']
+]);
+const tasks=makeGroup(2,'自定义提醒',[]);
+smallButtons(sheets[2],[['＋ 添加提醒',()=>taskDialog(),true]]);
+makeGroup(3,'剪贴板',[
+ ['tools.clipboardEnabled','剪贴板历史',checkbox,'文字、图片和文件记录保存在本机'],
+ ['feedback','外部拷贝提示',select,'仅快捷键模式可减少选中文字时的误报',['仅复制或剪切快捷键','所有新内容','关闭提示']],
+ ['paused','暂停记录',checkbox,'不影响已收藏和已保存的内容'],
+ ['tools.clipboardLimit','历史条数',num,'1 ～ 1000，降低上限将清理较早的非收藏内容',[1,1000]],
+ ['clearExit','退出时清除非收藏记录',checkbox],
+ ['exclusions','排除应用','text','填进程文件名，多个用逗号分隔']
+]);
+smallButtons(sheets[3],[['查看和搜索记录',()=>plusSend('library'),true],['清除非收藏',()=>askConfirm('清除所有未收藏的剪贴板记录？',()=>plusSend('clear'))]]);
+const lib=document.createElement('div');lib.hidden=true;sheets[3].append(lib);
+lib.innerHTML='<div class="actions"><input type="search" placeholder="搜索历史"><select><option value="">全部</option><option value="favorite">收藏</option><option value="text">文字</option><option value="image">图片</option><option value="files">文件</option></select><button>收起</button></div><div class="card isList"></div>';
+lib.querySelector('input').oninput=lib.querySelector('select').onchange=drawLibrary;
+lib.querySelector('button').onclick=closeLibrary;
+makeGroup(3,'文件暂存与拖放',[
+ ['tools.stashEnabled','文件暂存',checkbox,'保存原路径，拖出默认复制，清空列表不删除原文件'],
+ ['capacity','暂存上限',[1,32,1,' 项']],['drag','跨应用拖放',checkbox,'收起时拖入文件可打开暂存，文字和图片会进入剪贴板']
+]);
+smallButtons(sheets[3],[['清理失效路径',()=>plusSend('prune')],['清空暂存',()=>askConfirm('从列表移除所有暂存项？原文件会保留。',()=>plusSend('stashClear'))]]);
+sheets[3].insertAdjacentHTML('beforeend','<p>按住 Ctrl 单击可多选文件，再从选中项拖出。拖到面板外可跨应用复制，面板内拖动可排序。剪贴板单击复制，双击尝试粘贴到当前输入窗口，右键收藏。目标应用需要支持对应内容。</p>');
+const diagnostics=document.createElement('div');diagnostics.className='isStatus';sheets[4].append(diagnostics);
+sheets[4].insertAdjacentHTML('beforeend','<h2>隐私与兼容性</h2><div class="card"><p>剪贴板记录及暂存路径使用 Windows 用户加密保存在本机。请按需暂停记录或排除密码管理器等应用。灵动岛只接收可用的系统提醒，不读取聊天数据库。</p><p>亮度适配只对液态玻璃启用，在边缘采样少量像素，复杂背景下加深底色。全屏或锁屏时暂缓弹窗。</p><p>不同权限级别的应用间可能无法互相拖放。请优先使用普通权限启动两个应用。可通过复制和粘贴传递不支持拖放的内容。</p></div>');
+smallButtons(sheets[4],[['刷新状态',()=>plusSend('state')]]);
+sheetAt(0);
+function closeLibrary(){
+ lib.hidden=true;libraryItems=[];lib.querySelector('.isList').replaceChildren();lib.querySelector('input').value='';
+}
+function dialogBox(title){
+ const dlg=document.createElement('dialog');dlg.className='isModal';dlg.innerHTML='<h2></h2><div class="dlgBody"></div>';dlg.firstChild.textContent=title;
+ document.body.append(dlg);dlg.onclose=()=>dlg.remove();return dlg;
+}
+function askConfirm(title,action){
+ const dlg=dialogBox(title);smallButtons(dlg,[['取消',()=>dlg.close()],['确定',()=>{dlg.close();action()},true]]);dlg.showModal();
+}
+function drawLibrary(){
+ const query=lib.querySelector('input').value.toLowerCase(),kind=lib.querySelector('select').value;
+ const list=lib.querySelector('.isList');list.replaceChildren();
+ const hits=libraryItems.filter(it=>(!kind||(kind==='favorite'?it.favorite:it.kind===kind))&&[it.label,it.text,it.detail].join(' ').toLowerCase().includes(query));
+ if(!hits.length)list.innerHTML='<p>暂无匹配内容</p>';
+ for(const entry of hits){
+   const row=document.createElement('div');row.className='row';
+   const name=document.createElement('span');name.textContent=(entry.favorite?'★ ':'')+(entry.label||entry.detail);row.append(name);
+   const buttons=[['复制',()=>plusSend('copy',entry.id)],[entry.favorite?'取消收藏':'收藏',()=>plusSend('favorite',entry.id)]];
+   if(entry.kind==='text')buttons.push(['编辑',()=>{
+     let dlg=dialogBox('编辑文字记录'),box=document.createElement('textarea');box.value=entry.text;box.maxLength=65536;dlg.append(box);
+     smallButtons(dlg,[['取消',()=>dlg.close()],['保存',()=>{if(box.value){plusSend('edit',entry.id,box.value);dlg.close()}},true]]);dlg.showModal()
+   }]);
+   buttons.push(['删除',()=>plusSend('remove',entry.id)]);smallButtons(row,buttons);list.append(row);
+ }
+}
+function taskDialog(task){
+ const dlg=dialogBox(task?'编辑提醒':'新增提醒'),body=dlg.querySelector('.dlgBody');
+ body.innerHTML='<label>内容<input maxlength="60" placeholder="例如，看看远处" required></label><label>类型<select><option>固定时间</option><option>间隔提醒</option><option>指定日期</option></select></label><label>日期<input type="date"></label><label>时间<input type="time"></label><label>间隔（分钟）<input type="number" min="1" max="1440"></label><label>重复<select></select></label><label>强调色<select><option>薄荷</option><option>天蓝</option><option>杏黄</option><option>浅粉</option><option>丁香</option></select></label><label>图标<select><option>◇</option><option>☀</option><option>☆</option><option>✓</option><option>♫</option></select></label><label>音效<select><option>跟随全局</option><option>静音</option><option>轻铃</option><option>落雨</option><option>木琴</option></select></label>';
+ const [label,mode,date,at,period,repeat,color,icon,chime]=body.querySelectorAll('input,select');
+ days.forEach(d=>repeat.add(new Option(d)));
+ const today=new Date(),td=(today.getFullYear()*10000+(today.getMonth()+1)*100+today.getDate());
+ const dateNum=String(task?.date||td);date.value=[dateNum.slice(0,4),dateNum.slice(4,6),dateNum.slice(6)].join('-');
+ label.value=task?.label??'';mode.selectedIndex=task?.mode??0;icon.selectedIndex=task?.icon??0;chime.selectedIndex=task?.chime??0;color.selectedIndex=task?.color??0;period.value=task?.interval??30;at.value=timeString(task?.minute??600);repeat.selectedIndex=task?.days??0;
+ mode.onchange=()=>{const m=mode.selectedIndex;date.parentElement.hidden=m!==2;repeat.parentElement.hidden=m===2;at.parentElement.hidden=m===1;period.parentElement.hidden=m!==1};mode.onchange();
+ smallButtons(dlg,[['取消',()=>dlg.close()],['保存',()=>{
+   if(!label.value.trim()||!period.checkValidity()||!period.value||!at.value||!date.value){$('status').textContent='请检查提醒内容和时间';label.focus();return}
+   const m=mode.selectedIndex;
+   const entry={id:task?.id??Math.floor(Math.random()*1900000000)+1,label:label.value.trim(),mode:m,minute:minutes(at.value),date:+date.value.replaceAll('-',''),interval:+period.value,days:m===2?0:repeat.selectedIndex,enabled:task?.enabled??true,color:color.selectedIndex,chime:chime.selectedIndex,icon:icon.selectedIndex};
+   const rows=task?uiPlus.custom.map(t=>t.id===task.id?entry:t):[...uiPlus.custom,entry];
+   plusSend('set','custom',rows);dlg.close()
+ },true]]);dlg.showModal();
+}
+function timerText(timer){
+ if(!timer)return '';
+ if(timer.reason)return timer.reason;
+ const left=Math.max(0,timer.seconds-Math.floor((Date.now()-timerReceived)/1000));
+ const clock=(left>=86400?Math.floor(left/86400)+' 天 ':'')+[Math.floor(left/3600)%24,Math.floor(left/60)%60,left%60].map(n=>String(n).padStart(2,'0')).join(':');
+ return (timer.snooze?'稍后提醒 ':'下次提醒 ')+clock;
+}
+let timerReceived=0;
+function drawTimers(){
+ const v=uiPlus;
+ if(!v.timers)return;
+ const remaining=v.restLeft-Math.floor((Date.now()-timerReceived)/1000);
+ const stand=remaining>0?'休息中，剩余 '+Math.ceil(remaining/60)+' 分钟':timerText(v.timers.stand);
+ careSummary.textContent='喝水  '+v.cups+' / '+v.notifications.preferences.waterGoal+' 次　·　'+timerText(v.timers.water)+'\n久坐　·　'+stand;
+ for(const task of v.custom){
+   const label=$('task-status-'+task.id),state=v.timers['task'+task.id];
+   if(label&&state)label.textContent='　'+timerText(state);
+ }
+}
+function updatePlus(v){
+ if(!v?.notifications)return;
+ uiPlus=v;
+ const prefs=v.notifications.preferences,rt=v.notifications.runtime;
+ for(const {op,key,e,r,type} of plusFields){
+   if((e===document.activeElement&&e.type==='text')||e.matches(':active'))continue;
+   let val=(op==='notices'?prefs:op==='tools'?v.tools.preferences:v)[key];
+   if(type==='checkbox')e.checked=!!val;
+   else {e.value=type==='time'&&typeof val==='number'?timeString(val):val;
+     if(Array.isArray(type))r.querySelector('output').textContent=e.value+type[3]}
+ }
+ const states={connected:'系统通知已连接',attention:'任务栏提醒',listening:'任务栏提醒',off:'关闭',disabled:'关闭',error:'监听异常',denied:'权限未开启','package-required':'缺少应用身份','access-required':'等待授权'};
+ const status=(key,on)=>!on?'关闭':!rt.islandEnabled?'灵动岛已关闭':states[rt[key]]||'正在连接';
+ statusCard.textContent='微信 · '+status('wechat',prefs.messagesWeChat)+'　　 QQ · '+status('qq',prefs.messagesQQ);
+ diagnostics.textContent='剪贴板 '+v.libraryCount+' 条　 · 　暂存 '+v.tools.stashCount+' 项　 · 　通知历史 '+v.historyCount+' 条';
+ diagnostics.textContent+='\n拖放接口 · '+(v.dropReady?'已连接':!v.drag?'已关闭':!rt.islandEnabled?'灵动岛未开启':'未注册')+'　　剪贴板 · '+(v.clipReady?'已连接':v.paused?'暂停':'未监听');
+ clearInterval(countdown);
+ timerReceived=Date.now();
+ for(const {key,r} of plusFields){
+   let hide=false;
+   if(key==='start'||key==='end')hide=v.allDay||(v.waterFixed&&v.standFixed);
+   if(key==='allDay')hide=v.waterFixed&&v.standFixed;
+   if(key==='idle')hide=v.standFixed;
+   for(const name of ['water','stand']){
+     if(key===name+'Times')hide=!v[name+'Fixed'];
+     if(key===name+'IntervalMinutes')hide=v[name+'Fixed'];
+   }
+   r.style.display=hide?'none':'';
+ }
+ drawTimers();
+ countdown=setInterval(()=>{
+   if(document.hidden||activeSheet!==2||$('islandPage').hidden)return;
+   drawTimers();
+   if(Date.now()-timerReceived>=5000)plusSend('timers');
+ },1000);
+ tasks.replaceChildren();if(!v.custom.length)tasks.innerHTML='<p>可添加指定日期、每天固定时间或间隔提醒，最多 24 条。</p>';
+ for(const task of v.custom){
+   let row=document.createElement('div');row.className='row';const label=document.createElement('div');label.textContent=task.label;
+   const note=document.createElement('small');note.textContent=(task.mode===2?task.date:days[task.days])+' · '+(task.mode===1?'每 '+task.interval+' 分钟':timeString(task.minute))+(task.enabled?'':'　已暂停');
+   const status=document.createElement('span');status.id='task-status-'+task.id;note.append(status);
+   label.append(note);row.append(label);
+   smallButtons(row,[[task.enabled?'暂停':'开启',()=>plusSend('set','custom',v.custom.map(t=>t.id===task.id?{...t,enabled:!t.enabled}:t))],['编辑',()=>taskDialog(task)],['删除',()=>askConfirm('删除这条提醒？',()=>plusSend('set','custom',v.custom.filter(t=>t.id!==task.id)))]]);
+   tasks.append(row);drawTimers();
+ }
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){closeLibrary();document.querySelectorAll('dialog').forEach(d=>d.close())}});
+
+const clockControls=panel('timePage','桌面时钟',[['clock','显示桌面时钟','启用后可拖动时钟，或右键锁定位置'],['clockStyle','时钟样式','',['经典','Mond','梦境','简约','大日期','经典表盘','数字卡片','极简表盘','方形表盘','城市时钟']],['clockMat','时钟底板','部分文字样式只显示时间',['无材质','液态玻璃','磨砂玻璃']]]);
+actions('timePage',[['clockCenter','移到屏幕中央'],['clockPosition','设置坐标'],['clockColor','调整颜色'],['glass-clock','调节玻璃'],['clockReset','重置外观']]);
+panel('timePage','桌面日历',[['calendar','显示桌面日历'],['calendarStyle','日历样式','',['舒展','分栏','待办','日历岛','日期方块','月历','倒计时','今日剩余']],['calMat','日历底板','',['液态玻璃','磨砂玻璃','纯色','无材质']]]);
+actions('timePage',[['calText','文字颜色'],['calHighlight','强调色'],['calColor','底板颜色'],['glass-calendar','调节玻璃'],['calReset','重置外观']]);
+const orgControls=panel('widgets','桌面整理',[['organizer','显示桌面整理'],['orgNames','显示文件名'],['orgCollect','收纳新增桌面项目']]);
+actions('widgets',[['glass-organizer','调节整理区域玻璃']]);
+const iconControls=panel('widgets','桌面图标',[['icons','管理桌面图标','双击桌面空白处显示或隐藏图标'],['iconAuto','闲置时自动隐藏'],['iconRestore','键鼠输入时恢复显示']]);
+panel('widgets','Windows 任务栏',[['bar','启用任务栏美化','退出时恢复原有样式'],['barClear','透明背景'],['barHide','自动隐藏任务栏']]);
+const gridControls=panel('dock','启动台与应用',[['dockRunning','显示正在运行的应用']]);
+actions('dock',[['openGrid','打开启动台'],['glass-dock','调节玻璃']]);
+const animControls=panel('motion','程序坞过渡',[['animLaunch','应用启动'],['animRestore','窗口还原'],['animClose','窗口关闭']]);
+const miniControls=panel('motion','窗口动画',[['miniRestore','还原时播放'],['miniLaunch','打开新窗口时播放']]);
+const ranges=[
+ [readouts,['iWidth','胶囊宽度',100,240,1,' px']],
+ [readouts,['iFont','文字大小',10,18,1,' px']],
+ [behavior,['iDelay','悬停延迟',100,1000,50,' ms']],
+ [clockControls,['clockScale','时钟大小',50,300,10,'%']],
+ [orgControls,['orgScale','图标大小',50,120,1,'%']],[orgControls,['orgGap','图标间距',0,24,1,' px']],
+ [iconControls,['iconDelay','隐藏延迟',3,60,1,' 秒']],
+ [gridControls,['gridSize','面板大小',60,140,1,'%']],[gridControls,['gridIcons','启动台图标',50,120,1,'%']],
+ [miniControls,['miniTime','窗口动画时长',50,2000,10,' ms']]
+];
+function hydrate(s){
+ Object.assign(s,s.extra);
+ const v=s.islandState;
+ const idx=(key,labels)=>Math.max(0,labels.indexOf(v[key]));
+ Object.assign(s,{iLeft:v.leftWidget,iRight:v.rightWidget,iWidth:v.compactWidth,iFont:v.compactFont,iMedia:v.compactMedia,
+ iTop:v.topmost,iFullscreen:v.hideFullscreen,iAuto:v.autoHide,iPopup:v.autoPopupEnabled,iHover:v.hover,
+ iScreen:v.screen,iDelay:v.hoverDelayMs,iSize:idx('size',['small','standard','large']),iShape:idx('shape',['standard','capsule']),
+ iSpeed:idx('animationSpeed',['slow','normal','fast']),iBounce:idx('bounce',['subtle','normal','bouncy']),
+ iClock:idx('clockStyle',['simple','progress','digital','date','flip','pixel']),iCal:idx('calendarStyle',['default','chinese-almanac']),
+ iMaterial:idx('material',['none','liquid-glass','frosted-glass'])});
+ const screens=$('set-iScreen');if(screens.options.length!==v.screens.length+1){screens.length=1;for(const n of v.screens)screens.add(new Option('显示器 '+n,n))}
+ for(const select of document.querySelectorAll('select[id^="set-"]'))select.value=s[select.id.slice(4)];
+ dayCards=s.cards;
+ if(!dayDirty){
+   $('dayTitle').value=s.dayTitle||'';
+   $('dayDate').value=s.dayDate?new Date(s.dayDate*86400000).toISOString().slice(0,10):'';
+   $('dayAlert').checked=!!s.dayAlert;
+   $('dayStatus').textContent=s.dayDate&&dayCards.includes(6)?'已显示在展开卡片':'保存时自动添加卡片';
+ }
+ cards(s.cards);$('btn-clockCenter').disabled=!s.clock;
+ if(s.clockError)$('status').textContent=s.clockError==='save'?'时钟保存失败':'时钟启动失败，请检查字体文件';
+ if(document.querySelector('input[type=range]:active'))return;
+ for(const [area,spec] of ranges){
+ const key=spec[0],r=slider(spec,s[key],(value,end)=>{if(area===readouts)pillSample();if(end)post(key,{value})});r.id=key+'slider';
+ if($(r.id))$(r.id).replaceWith(r);else area.append(r)}
+ pillSample();
+}
+const motion=panel('motion','启动与收起',[['animation','程序坞动画','应用启动、还原和关闭时显示过渡效果'],['minimize','窗口最小化动画','启用原生窗口过渡，部分应用可能不支持']]);
+$('motion').insertAdjacentHTML('beforeend','<h2>动态响应</h2><div class="card"><p>鼠标经过程序坞时，图标会依次放大。进入独占全屏游戏或演示模式后，程序坞会减少刷新。</p></div>');
+const numeric=[['size','图标大小',50,120,1,'%'],['spacing','图标间距',4,24,1,' px'],['offset','边缘距离',0,160,1,' px'],['duration','动画时长',50,900,10,' ms']];
+function render(s){
+ if(s.error){$('status').textContent='操作未完成';return}
+ data=s;
+ if(s.init){
+   smoke=s.smoke;if(s.openIsland){navigate(2);setTimeout(()=>post('islandReady',{tabs:tabs.children.length,controls:plusFields.length}),250)}
+   for(const c of scopes)mode[c]=s.modes?.[c]??(s.glass.components[c].tintRed===12?3:0);
+   if(s.material==='frosted')mode.dock=2;
+   if(s.fresh||smoke){update(scopes.map(c=>({...pick(c,0),select:!smoke})));return}
+ }
+ if(smoke){
+   if(step<4){let i=step++;update([pick('dock',i)]);return}
+   smoke=false;mode.dock=3;navigate(2);
+   setTimeout(()=>{sheetAt(3);sheetAt(1);sheetAt(2);navigate(0);theme(true);window.cacheTest="waiting";$("cleanCache").click()},75);
+   setTimeout(()=>post('tested',{ok:window.cacheTest==="ok"&&activeSheet===2&&$('is-clearHistoryOnStart').type==='checkbox'&&$('startup').type==='checkbox'&&$('is-waterFixed').type==='checkbox'&&$('is-standTimes').value.includes('11:00')&&careSummary.textContent.includes('喝水')&&$('is-shade').value==='26'&&$('is-waterIntervalMinutes').value==='45'&&$('is-clipboardLimit').value==='50'&&$('is-feedback').value==='0'&&$('set-iLeft').value==='5'&&$('set-iRight').value==='3'&&$('set-iMedia').checked&&$('pillSample').children.length===3&&document.querySelector('#iWidthslider input').value==='120'&&document.querySelector('#iFontslider input').value==='13'&&s.glass.components.dock.tintRed===12&&s.glass.components.calendar.refFactor===1.28&&$('controls').children.length>8&&$('set-iHover').checked&&$('set-iSize').value==='2'&&$('set-clock').checked&&$('set-clockStyle').value==='4'}),1500)
+ }
+ $('status').textContent=!s.glass.saved?'保存失败':s.dock&&!s.dockReady?'程序坞未就绪':'已自动保存';
+ $('startup').checked=!!s.startup;
+ hydrate(s);
+ document.querySelectorAll('input[type=checkbox][id^="set-"]').forEach(el=>el.checked=!!s[el.id.slice(4)]);
+ updatePlus(s.plus);
+ $('set-edge').value=s.edge;
+ for(let id of ['clockStyle','calendarStyle'])if(Number.isInteger(s[id]))$('set-'+id).value=s[id];
+ if(document.activeElement?.type==='range'&&document.querySelector('input:active'))return;
+ for(const spec of numeric){const k=spec[0],row=slider(spec,s[k],(v,last)=>{if(last)post(k,{value:v})});row.id=k+'slider';if($(row.id))$(row.id).replaceWith(row);else (k==='duration'?motion:geometry).append(row)}
+ paint();
+}
+function theme(light){post('frameTheme',{on:light});document.documentElement.classList.toggle('light',light);$('theme').textContent=light?'切换深色':'切换浅色'}
+theme(matchMedia('(prefers-color-scheme:light)').matches);
+$('startup').onchange=()=>post('startup',{on:$('startup').checked});
+$('theme').onclick=()=>{const v=!document.documentElement.classList.contains('light');theme(v);post('theme',{on:v})};
+$('quit').onclick=()=>post('exit');
+$('export').onclick=()=>post('export',{mode});
+$('import').onclick=()=>$('file').click();$('file').onchange=async e=>{
+ try{const f=e.target.files[0];if(!f||f.size>54000)throw 1;const j=JSON.parse(await f.text());
+ const items=scopes.map(c=>{const values=j.components[c];if(!values||!Object.keys(base).every(k=>Number.isFinite(values[k]))||!Number.isInteger(j.mode[c])||j.mode[c]<0||j.mode[c]>3)throw 1;
+ return {...pick(c,j.mode[c]),values:Object.fromEntries(Object.keys(data.glass.components[c]).filter(k=>typeof values[k]==='number'||typeof values[k]==='boolean').map(k=>[k,values[k]]))}});
+ mode=Object.fromEntries(scopes.map(c=>[c,j.mode[c]]));update(items)
+ }catch{$('status').textContent='无法导入，请检查方案文件'}e.target.value=''
+};
+bridge.addEventListener('message',e=>{const s=e.data;
+ if(s.careUpdate){Object.assign(uiPlus,s.careUpdate);timerReceived=Date.now();drawTimers();return}
+ if(s.hideLibrary){closeLibrary();document.querySelectorAll('dialog').forEach(d=>d.close());return}
+ if(s.manageTools||s.manageCare){navigate(2);sheetAt(s.manageTools?3:2);if(s.manageTools)plusSend('library');return}
+ if(s.plusError){$('status').textContent=({invalid:'请检查填写内容和范围',save:'保存失败',gone:'记录已改变，请刷新',blocked:'当前状态无法弹出，请检查全屏或锁屏',disabled:'请先开启灵动岛',identity:'当前版本没有系统通知身份，可使用任务栏提醒',copy:'复制失败，请先启用灵动岛'})[s.plusError]||'操作未完成';return}
+ if(s.library){if(!document.hidden&&activeSheet===3&&!$('islandPage').hidden){libraryItems=s.library.items;lib.hidden=false;drawLibrary()}return}
+ if('cacheBytes' in s){
+   $('cacheSize').textContent=formatBytes(s.cacheBytes);
+   $('cleanCache').disabled=false;
+   if('released' in s){
+     $('cacheResult').textContent=s.cacheError?'浏览器缓存清理失败，已释放 '+formatBytes(s.released):
+       s.released?'已释放 '+formatBytes(s.released)+'，保留浏览器索引和预分配空间':
+       '已清理，磁盘占用未减少。浏览器会保留索引和预分配空间';
+     if(window.cacheTest)window.cacheTest=!s.cacheError?'ok':'failed';
+   }
+   return;
+ }
+ if(s.notice){$('status').textContent=s.notice;return}if(s.init&&typeof s.light==='boolean')theme(s.light);render(s)});post('ready');
+</script></body></html>
